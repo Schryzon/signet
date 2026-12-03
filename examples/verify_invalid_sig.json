@@ -1,0 +1,13 @@
+{
+  "status": "signature_invalid",
+  "valid": false,
+  "message": "Signature does not match the public key",
+  "trusted": false,
+  "signer": "Signet Demo Author",
+  "key_id": "95b26c394506e9ef",
+  "algorithm": "Ed25519",
+  "file": "sample_contract.txt",
+  "file_size": 264,
+  "sha256": "01b103ae9e3ca28c489ffedc80c9fea1c483714453f81ae891f8bce2cc7c2a83",
+  "created_at": "2026-12-03T03:02:25+00:00"
+}
