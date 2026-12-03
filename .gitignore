@@ -1,0 +1,44 @@
+# Course reference material
+all_materials/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local signing material and private keys
+.signet/
+.signet-local/
+*.priv.pem
+*.sig
+*.pem
+*.exe
+
+# Allow non-sensitive public demo artifacts under examples/
+!examples/*.pub.pem
+!examples/*.sig
+
+# LaTeX intermediate build files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.toc
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
