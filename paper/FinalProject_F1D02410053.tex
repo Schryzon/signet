@@ -1,0 +1,276 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{ifxetex}
+\ifxetex
+  \usepackage{mathspec}
+  \setmainfont[
+    Path = C:/Windows/Fonts/,
+    UprightFont = times.ttf,
+    BoldFont = timesbd.ttf,
+    ItalicFont = timesi.ttf,
+    BoldItalicFont = timesbi.ttf
+  ]{Times New Roman}
+  \setmathsfont(Digits,Latin)[
+    Path = C:/Windows/Fonts/,
+    UprightFont = times.ttf,
+    BoldFont = timesbd.ttf,
+    ItalicFont = timesi.ttf,
+    BoldItalicFont = timesbi.ttf
+  ]{Times New Roman}
+  \setmonofont[
+    Path = C:/Windows/Fonts/,
+    UprightFont = consola.ttf,
+    BoldFont = consolab.ttf,
+    ItalicFont = consolai.ttf,
+    BoldItalicFont = consolaz.ttf,
+    Scale = 0.84
+  ]{Consolas}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{times}
+\fi
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{microtype}
+\usepackage{balance}
+
+% Render Abstract and Index Terms in clean regular-weight Times New Roman
+\renewenvironment{abstract}{%
+  \normalfont\fontsize{9}{10.8}\selectfont
+  \noindent\textit{Abstract---}\ignorespaces
+}{\par\vspace{4pt}}
+
+\renewenvironment{IEEEkeywords}{%
+  \normalfont\fontsize{9}{10.8}\selectfont
+  \noindent\textit{Index Terms---}\ignorespaces
+}{\par\vspace{4pt}}
+
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+
+\begin{document}
+
+\title{Signet: Design, Implementation, and Security Evaluation of a Local-First Digital Document Signing System}
+
+\author{
+\IEEEauthorblockN{I Nyoman Widiyasa Jayananda}
+\IEEEauthorblockA{Student ID (NIM): F1D02410053\\
+Department of Informatics Engineering, Faculty of Engineering, University of Mataram, Mataram, Indonesia\\
+Course: Cryptography and Information Security (MKL1304132)}
+}
+
+\maketitle
+
+\begin{abstract}
+Verifying that digital documents remain unmodified and originate from an authentic signer is essential in contract exchange, academic submission, and software release workflows. Commercial e-signature platforms depend on centralized accounts and cloud custody, whereas institutional Public Key Infrastructure (PKI) and legacy OpenPGP suites introduce substantial operational overhead. This paper presents Signet (v1.0.0), a local-first, offline document signing and verification prototype implemented in Python using vetted primitives from PyCA \texttt{cryptography}. Signet integrates streaming SHA-256 hashing, domain-separated canonical JSON sidecars (\texttt{.sig}), Ed25519 (default) and RSA-PSS-SHA256 signatures, PKCS\#8 PBES2 key encryption, and a decoupled SubjectPublicKeyInfo (SPKI) fingerprint-pinned trust store. Evaluation comprises 44 automated functional and adversarial security tests covering bit flips, metadata forgery, signature transplantation, algorithm confusion, and key-file substitution, alongside multi-size benchmarks (1~KB to 50~MB) on an AMD Ryzen~7 6800H workstation. All 44 tests pass, Ed25519 achieves a 2{,}823$\times$ keygen speedup over RSA-3072 (0.057~ms vs.\ 159.51~ms), and 50~MB verification converges to 628--680~MB/s under the SHA-256 ceiling. An empirical ASN.1 audit also uncovers a 2{,}048-round PBKDF2 default limitation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Digital signatures, Ed25519, RSA-PSS, SHA-256, fingerprint pinning.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Everyday digital workflows require proving two security properties for arbitrary files: \emph{integrity} (no byte changed after signing) and \emph{authenticity} (the file was endorsed by a specific key holder)~\cite{menezes1996}. Common scenarios include freelancers sending contracts, students submitting coursework, organizations publishing official notices, and developers distributing releases. Without cryptographic signatures, files transferred via email or shared storage can be silently altered in transit or at rest.
+
+Commercial signing services solve this via centralized web portals and proprietary custody, introducing vendor lock-in and unnecessary cloud exposure. Conversely, institutional X.509 PKI demands operating Certificate Authorities (CAs) and revocation infrastructure, while OpenPGP~\cite{rfc9580} preserves decades of legacy options and complex web-of-trust semantics that complicate routine verification.
+
+This project addresses the need for verifiable, format-agnostic document signing that runs completely offline with minimal operational complexity. Our objectives are to: (1)~apply standardized modern primitives through a vetted cryptographic library; (2)~bind both document bytes and signature metadata via deterministic canonicalization; (3)~decouple mathematical validity from explicit human trust via fingerprint pinning; and (4)~evaluate functionality, adversarial resilience, performance scaling, and security limitations with reproducible evidence.
+
+The contributions of Signet v1.0.0 (\url{https://github.com/Schryzon/signet}, release tag \texttt{v1.0.0}) are:
+\begin{itemize}
+  \item A modular offline signing system with both a scriptable CLI (strict \texttt{--json} output, deterministic exit codes) and a Rich terminal UI.
+  \item A domain-separated canonical JSON sidecar format (\texttt{signet:v1\textbackslash n}) paired with a dual-check verifier and SPKI-verified local keystore.
+  \item A reproducible evaluation suite of 44 functional and adversarial security tests plus controlled 1~KB--50~MB benchmarks across Ed25519 and RSA-PSS (2048/3072/4096-bit).
+  \item An empirical security audit documenting both a remediated keystore \texttt{.pub.pem} substitution vector and a library-level 2{,}048-round PBES2 KDF limitation.
+\end{itemize}
+
+\section{Related Work and Cryptographic Foundations}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.86\textwidth]{../docs/figures/architecture_diagram.png}
+  \caption{Signet v1.0.0 architecture showing (A)~offline signing with streaming SHA-256, canonical JSON payload construction, and PKCS\#8 PBES2 keystore integration, and (B)~dual-check verification with decoupled SPKI fingerprint pinning.}
+  \label{fig:arch}
+\end{figure*}
+Detached document signing spans several design points. OpenPGP~\cite{rfc9580} offers broad signing and encryption capabilities, but backward compatibility enlarges its parser surface and trust complexity. Sigstore~\cite{newman2022} eliminates long-lived keys in software supply chains using OpenID Connect, ephemeral certificates, and transparency logs, yet requires online infrastructure unsuitable for air-gapped or local-first documents. Focused tools like Minisign demonstrate that narrow Ed25519 designs improve auditability. Signet extends this lightweight model with dual Ed25519/RSA-PSS interoperability, canonical JSON metadata binding, and explicit local trust pinning.
+
+Signet builds upon four standardized cryptographic primitives:
+\begin{enumerate}
+  \item \emph{SHA-256 (FIPS 180-4)}~\cite{fips180}: A Merkle--Damg\aa rd hash producing 256-bit digests with $2^{128}$ classical collision resistance and $2^{256}$ preimage resistance, decoupling signature algebra from file size.
+  \item \emph{Ed25519 (RFC 8032)}~\cite{bernstein2012,rfc8032}: An Edwards-curve Digital Signature Algorithm over $-x^2 + y^2 = 1 + dx^2y^2$ on $\mathbb{F}_{2^{255}-19}$ offering $\approx$128-bit security, 32-byte keys, and 64-byte signatures. Deterministic nonce derivation $r = H(h_b \parallel M) \bmod \ell$ eliminates catastrophic ECDSA nonce-reuse attacks.
+  \item \emph{RSA-PSS-SHA256 (RFC 8017)}~\cite{bellare1996,rfc8017}: Combines RSA trapdoor permutations with MGF1(SHA-256) and a 32-byte CSPRNG salt, providing a tight security proof in the random oracle model. Per NIST SP 800-57~\cite{nist80057}, 3072-bit RSA matches Ed25519's 128-bit security level.
+  \item \emph{PBES2 (RFC 8018)}~\cite{rfc8018}: Encrypts PKCS\#8 private keys at rest via PBKDF2 and symmetric encryption. Current OWASP guidance~\cite{owasp2024} recommends $\ge$600{,}000 PBKDF2-HMAC-SHA256 iterations or memory-hard KDFs (Argon2id/Scrypt) against offline cracking.
+\end{enumerate}
+
+\section{Proposed Method}
+
+\subsection{Threat Model}
+Signet assumes keys are generated on a trusted workstation while documents, detached \texttt{.sig} sidecars, and public PEM keys traverse untrusted channels. An active adversary may: (T1)~modify or truncate document bytes; (T2)~forge \texttt{.sig} metadata (\texttt{signer}, \texttt{created\_at}, \texttt{file}); (T3)~transplant a valid \texttt{.sig} onto another file; (T4)~trigger cross-algorithm confusion between Ed25519 and RSA keys; (T5)~swap a local \texttt{<key\_id>.pub.pem} under a trusted \texttt{key\_id}; (T6)~supply malformed schemas or path-traversal \texttt{key\_id} payloads; or (T7)~steal an encrypted \texttt{.priv.pem} for offline passphrase guessing. Compromised signing endpoints, dishonest signer clocks, and runtime side channels are out of scope.
+
+\subsection{Architecture and Cryptographic Parameters}
+Fig.~\ref{fig:arch} illustrates Signet's two-stage architecture. All primitives delegate to PyCA \texttt{cryptography} 48.0.0 (OpenSSL/Rust backend), avoiding custom cryptographic arithmetic. Table~\ref{tab:params} lists exact parameters and nonce/salt properties.
+
+\begin{table}[!t]
+\centering
+\caption{Cryptographic Mechanisms and Parameters in Signet v1.0.0}
+\label{tab:params}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\emph{Primitive} & \emph{Std.} & \emph{Parameters} & \emph{Nonce / Salt} \\
+\midrule
+SHA-256 & FIPS 180-4 & 256-bit, 1~MB chunks & Deterministic \\
+Ed25519 & RFC 8032 & 32~B key, 64~B sig & Deterministic nonce \\
+RSA-PSS & RFC 8017 & 2048--4096b (def.\ 3072b), & 32~B CSPRNG salt \\
+        &          & $e=65537$, MGF1-SHA256 & per signature \\
+PBES2   & RFC 8018 & PBKDF2-SHA256 (2{,}048r), & 16~B salt + 16~B IV \\
+        &          & AES-256-CBC (PKCS\#8) & per key export \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Canonical Record Design and Verification Pipeline}
+Signing streams files in 1~MB chunks to compute SHA-256 and byte length, assembles a 9-field metadata dictionary (\texttt{format}, \texttt{version}, \texttt{algorithm}, \texttt{key\_id}, \texttt{signer}, \texttt{file}, \texttt{file\_size}, \texttt{sha256}, \texttt{created\_at}), and constructs a domain-separated canonical byte sequence:
+\begin{equation}
+  P = \texttt{"signet:v1\textbackslash n"} \parallel \mathrm{JSON}_{\mathrm{sorted,compact}}(\mathcal{M})
+\end{equation}
+Signing $P$ binds all metadata cryptographically while remaining invariant to JSON whitespace or key reordering.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.86\textwidth]{../results/figures/benchmark_latency_throughput.png}
+  \caption{Empirical performance benchmarks on AMD Ryzen~7 6800H (Python 3.12.4, \texttt{cryptography} 48.0.0): (a)~end-to-end signing latency across 1~KB--50~MB converging to the SHA-256 baseline; (b)~log-scale comparison of key generation and pure 256-byte signing/verification latency.}
+  \label{fig:bench}
+\end{figure*}
+
+Verification executes three ordered stages:
+\begin{enumerate}
+  \item \emph{Schema and Digest Check}: Enforce supported algorithm, non-negative integer \texttt{file\_size}, and 64-hex \texttt{sha256}; re-hash the file and verify via constant-time \texttt{hmac.compare\_digest} (\texttt{file\_modified}, exit~1 on mismatch).
+  \item \emph{Signature Check}: Rebuild $P$, strictly decode Base64, enforce \texttt{algorithm\_for\_key(pub) == record["algorithm"]}, and verify with Ed25519 or RSA-PSS (\texttt{signature\_invalid}, exit~1 on failure).
+  \item \emph{Keystore Integrity and Trust Pinning}: Keys are indexed by \texttt{key\_id} (first 16 hex chars of $\mathrm{SHA\text{-}256}(\mathrm{DER}(\mathrm{SPKI}))$, validated by \texttt{\^{}[0-9a-f]\{16\}\$}). On load, \texttt{Signet\_Store} recomputes the PEM's full 256-bit SPKI fingerprint against \texttt{<key\_id>.json} before querying \texttt{trust.json}. Scripts enforce trust via \texttt{--require-trusted} and clean \texttt{--json} output.
+\end{enumerate}
+
+\section{Results and Discussion}
+
+\subsection{Test Environment and Security Evaluation}
+All evaluations ran on Windows~11 64-bit (\texttt{10.0.26300}), AMD Ryzen~7 6800H (8~cores / 16~threads, 3.20~GHz), 32~GB DDR5 RAM, Python~3.12.4, \texttt{cryptography}~48.0.0, \texttt{rich}~13.9.4, and \texttt{pytest}~9.0.3. Raw logs and datasets are archived in \texttt{results/}.
+
+Table~\ref{tab:security} summarizes the \texttt{44/44} passing tests (4.09~s). Known-answer vectors validate exact compliance with FIPS 180-4 (\texttt{"abc"}) and RFC 8032 (Ed25519 Test Vector~1). Negative and adversarial suites verify reliable rejection of 1-bit document flips, >2~MB multi-chunk mutations, 1-bit signature flips, tampering of every metadata field, file-swap transplantation, cross-algorithm confusion, wrong passphrases, malformed schemas, and path-traversal payloads. During security review, we also caught and fixed a keystore trust-check bug where verification passed cached JSON metadata fingerprints to \texttt{is\_trusted()}; recomputing the SPKI fingerprint directly from loaded PEM bytes now blocks \texttt{.pub.pem} substitution attacks.
+
+\begin{table}[!h]
+\centering
+\caption{Functional and Adversarial Security Test Results (44/44 Passed)}
+\label{tab:security}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{2.15cm}p{4.35cm}cc@{}}
+\toprule
+\emph{Category} & \emph{Attack / Verification Scenario} & \emph{Cases} & \emph{Status} \\
+\midrule
+Standards vectors & FIPS 180-4 SHA-256 \& RFC 8032 TV1 & 2 & Pass \\
+Normal workflow & Ed25519/RSA roundtrip, >2~MB chunking, JSON reorder, CLI E2E & 14 & Pass \\
+Wrong credentials & Wrong Ed25519/RSA key, bad passphrase, public-only sign & 6 & Pass \\
+Data \& sig tamper & 1-bit file/sig flips, missing file, bad Base64, 5 metadata fields & 12 & Pass \\
+App-specific threats & File swap, cross-alg confusion, \texttt{.pub.pem} swap, untrusted JSON, bad schema, path traversal, PBES2 check & 10 & Pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Performance Benchmark Analysis}
+Controlled benchmarks measured keygen, pure 256-byte signing/verification (50--200~reps), PBES2 serialization (40~reps), and end-to-end file signing/verification across 1~KB, 64~KB, 1~MB, 10~MB, and 50~MB (5--30~reps). Table~\ref{tab:bench} and Fig.~\ref{fig:bench} present measured means.
+
+\begin{table}[!h]
+\centering
+\caption{Measured Performance Across Profiles (AMD Ryzen 7 6800H)}
+\label{tab:bench}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\emph{Metric / Payload} & \emph{Ed25519} & \emph{RSA-2048} & \emph{RSA-3072} & \emph{RSA-4096} \\
+\midrule
+Keygen mean (ms) & 0.057 & 61.26 & 159.51 & 880.29 \\
+Signature size (B) & 64 & 256 & 384 & 512 \\
+Pure sign, 256~B (ms) & 0.061 & 0.967 & 3.256 & 6.437 \\
+Pure verify, 256~B (ms) & 0.166 & 0.048 & 0.087 & 0.121 \\
+\midrule
+Sign 1~KB (ms) & 1.50 & 2.88 & 4.52 & 9.10 \\
+Sign 1~MB (ms) & 2.80 & 4.03 & 6.95 & 10.28 \\
+Sign 10~MB (ms) & 16.34 & 17.35 & 22.71 & 22.78 \\
+Sign 50~MB (ms) & 74.63 & 72.42 & 80.36 & 80.00 \\
+Verify 50~MB (MB/s) & 665.2 & 680.0 & 628.5 & 665.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three findings stand out:
+\begin{itemize}
+  \item \emph{Ed25519 Keygen and Signing Efficiency}: Ed25519 generates keys 1{,}084$\times$ faster than RSA-2048, 2{,}823$\times$ faster than equivalent-security RSA-3072, and 15{,}580$\times$ faster than RSA-4096. Pure Ed25519 signing (0.061~ms) beats RSA-3072 (3.256~ms) by 53.4$\times$ with 6$\times$ smaller signatures (64~B vs.\ 384~B), validating Ed25519 as Signet's default.
+  \item \emph{RSA Small-Exponent Verification}: On raw 256-byte payloads, RSA verification (0.048--0.121~ms) slightly outperforms Ed25519 (0.166~ms) because $e=65537$ requires only 17 modular multiplications. In end-to-end file verification, filesystem and JSON overhead ($\approx$1.2~ms at 1~KB) renders this sub-0.1~ms gap negligible.
+  \item \emph{SHA-256 I/O Ceiling}: Standalone streaming SHA-256 achieves 572.9~MB/s at 1~MB, 703.7~MB/s at 10~MB, and 682.4~MB/s (73.27~ms) at 50~MB. While Ed25519 signs 1~KB files 6.1$\times$ faster than RSA-4096, above 10~MB hashing dominates and all four profiles converge to 622--690~MB/s at 50~MB (Fig.~\ref{fig:throughput}).
+\end{itemize}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\columnwidth]{../results/figures/benchmark_throughput_curve.png}
+  \caption{End-to-end verification throughput (MB/s) across payload sizes, illustrating convergence of all signature profiles to the streaming SHA-256 ceiling.}
+  \label{fig:throughput}
+\end{figure}
+
+\balance
+\subsection{Security Audit Findings and Limitations}
+ASN.1 DER inspection of encrypted PKCS\#8 files emitted by PyCA \texttt{cryptography}'s \texttt{BestAvailableEncryption} revealed a concrete library limitation: it defaults to PBES2 with PBKDF2-HMAC-SHA256 at only 2{,}048 iterations. Benchmarks confirm Ed25519 \texttt{.priv.pem} decryption completes in just 0.906~ms (encrypt: 0.709~ms), nearly 300$\times$ below OWASP's 600{,}000-round baseline~\cite{owasp2024}, exposing weak passphrases to offline GPU cracking if \texttt{.priv.pem} is stolen. (RSA-3072 unlock averaged 187.75~ms due to OpenSSL CRT key checks rather than KDF hardness.)
+
+Additional scope limitations include: (1)~no CA, requiring out-of-band fingerprint comparison; (2)~no RFC 3161 Timestamp Authority, so \texttt{created\_at} resists third-party edits but trusts signer clocks; (3)~local manual revocation via \texttt{untrust}; (4)~software keys without OS keychain or HSM integration; and (5)~single-signer detached sidecars rather than embedded PDF/Office or multi-signer Merkle envelopes.
+
+\section{Conclusion}
+Signet demonstrates that an offline, inspectable document signing tool can deliver strong integrity, metadata binding, and explicit trust pinning without cloud custody or complex PKI. All project objectives were satisfied and verified via 44/44 passing functional and adversarial tests and controlled benchmarks confirming Ed25519's efficiency on small files and key generation alongside SHA-256-bound 628--680~MB/s throughput at 50~MB. Future work will replace the 2{,}048-round PKCS\#8 PBES2 wrapper with an Argon2id/Scrypt + AES-256-GCM keystore, integrate OS keychains/HSMs, add signed local revocation lists, and support multi-signer Merkle envelopes.
+
+\begin{thebibliography}{11}
+\bibitem{menezes1996}
+A.~J. Menezes, P.~C. van Oorschot, and S.~A. Vanstone, \emph{Handbook of Applied Cryptography}. Boca Raton, FL, USA: CRC Press, 1996.
+
+\bibitem{rfc9580}
+P.~Wouters, D.~Huigens, J.~Winter, and Y.~Niibe, ``OpenPGP,'' IETF RFC 9580, Jul. 2024.
+
+\bibitem{newman2022}
+Z.~Newman, J.~S. Meyers, and S.~Torres-Arias, ``Sigstore: Software signing for everybody,'' in \emph{Proc. ACM CCS}, Nov. 2022, pp. 2353--2367.
+
+\bibitem{fips180}
+NIST, ``Secure Hash Standard (SHS),'' FIPS PUB 180-4, Aug. 2015.
+
+\bibitem{bernstein2012}
+D.~J. Bernstein, N.~Duif, T.~Lange, P.~Schwabe, and B.-Y. Yang, ``High-speed high-security signatures,'' \emph{J. Cryptogr. Eng.}, vol.~2, no.~2, pp. 77--89, Sep. 2012.
+
+\bibitem{rfc8032}
+S.~Josefsson and I.~Liusvaara, ``Edwards-Curve Digital Signature Algorithm (EdDSA),'' IETF RFC 8032, Jan. 2017.
+
+\bibitem{bellare1996}
+M.~Bellare and P.~Rogaway, ``The exact security of digital signatures: How to sign with RSA and Rabin,'' in \emph{Proc. EUROCRYPT}, LNCS, vol. 1070, 1996, pp. 399--416.
+
+\bibitem{rfc8017}
+K.~Moriarty, B.~Kaliski, J.~Jonsson, and A.~Rusch, ``PKCS \#1: RSA Cryptography Specifications v2.2,'' IETF RFC 8017, Nov. 2016.
+
+\bibitem{nist80057}
+E.~Barker, ``Recommendation for Key Management: Part 1 -- General,'' NIST SP 800-57 Part 1 Rev. 5, May 2020.
+
+\bibitem{rfc8018}
+K.~Moriarty, Ed., ``PKCS \#5: Password-Based Cryptography Specification v2.1,'' IETF RFC 8018, Jan. 2017.
+
+\bibitem{owasp2024}
+OWASP Foundation, ``Password Storage Cheat Sheet,'' 2024. [Online]. Available: \url{https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html}
+\end{thebibliography}
+
+\end{document}
