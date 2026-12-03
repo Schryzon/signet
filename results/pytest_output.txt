@@ -1,0 +1,56 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\nyoma\scoop\apps\python312\current\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\nyoma\OneDrive\Dokumen\Cryptography\project
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.14.2, asyncio-1.4.0, typeguard-4.6.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 44 items
+
+tests/test_cli.py::test_cli_end_to_end PASSED                            [  2%]
+tests/test_crypto.py::test_sha256_known_vector PASSED                    [  4%]
+tests/test_crypto.py::test_ed25519_rfc8032_vector_1 PASSED               [  6%]
+tests/test_crypto.py::test_ed25519_wrong_message_fails PASSED            [  9%]
+tests/test_crypto.py::test_rsa_pss_roundtrip PASSED                      [ 11%]
+tests/test_crypto.py::test_algorithm_mismatch_raises PASSED              [ 13%]
+tests/test_crypto.py::test_fingerprint_and_key_id_are_stable PASSED      [ 15%]
+tests/test_keystore.py::test_generate_key_and_list PASSED                [ 18%]
+tests/test_keystore.py::test_public_key_path_exists PASSED               [ 20%]
+tests/test_keystore.py::test_load_private_key_with_passphrase PASSED     [ 22%]
+tests/test_keystore.py::test_load_private_key_wrong_passphrase PASSED    [ 25%]
+tests/test_keystore.py::test_duplicate_name_rejected PASSED              [ 27%]
+tests/test_keystore.py::test_get_key_by_name PASSED                      [ 29%]
+tests/test_keystore.py::test_import_public_key PASSED                    [ 31%]
+tests/test_keystore.py::test_import_same_key_is_idempotent PASSED        [ 34%]
+tests/test_keystore.py::test_trust_store PASSED                          [ 36%]
+tests/test_security.py::test_streaming_hash_multi_chunk_file PASSED      [ 38%]
+tests/test_security.py::test_single_bit_flip_in_document_detected PASSED [ 40%]
+tests/test_security.py::test_signature_transplantation_between_files_rejected PASSED [ 43%]
+tests/test_security.py::test_single_bit_flip_in_signature_bytes_rejected PASSED [ 45%]
+tests/test_security.py::test_corrupted_base64_signature_rejected_safely PASSED [ 47%]
+tests/test_security.py::test_metadata_field_tampering_invalidates_signature[signer-Mallory] PASSED [ 50%]
+tests/test_security.py::test_metadata_field_tampering_invalidates_signature[created_at-2020-01-01T00:00:00+00:00] PASSED [ 52%]
+tests/test_security.py::test_metadata_field_tampering_invalidates_signature[file-forged.txt] PASSED [ 54%]
+tests/test_security.py::test_metadata_field_tampering_invalidates_signature[key_id-0000000000000000] PASSED [ 56%]
+tests/test_security.py::test_metadata_field_tampering_invalidates_signature[algorithm-RSA-PSS-SHA256] PASSED [ 59%]
+tests/test_security.py::test_cross_algorithm_key_confusion_rejected PASSED [ 61%]
+tests/test_security.py::test_rsa_wrong_public_key_rejected PASSED        [ 63%]
+tests/test_security.py::test_canonical_json_reordering_preserves_validity PASSED [ 65%]
+tests/test_security.py::test_public_key_file_substitution_detected PASSED [ 68%]
+tests/test_security.py::test_private_key_encrypted_at_rest_with_pbes2 PASSED [ 70%]
+tests/test_security.py::test_imported_public_only_key_cannot_sign PASSED [ 72%]
+tests/test_security.py::test_malformed_signature_records_rejected PASSED [ 75%]
+tests/test_security.py::test_key_id_path_traversal_rejected PASSED       [ 77%]
+tests/test_security.py::test_cli_json_output_remains_valid_when_untrusted_or_wrong_passphrase PASSED [ 79%]
+tests/test_signature.py::test_sign_and_verify_ed25519 PASSED             [ 81%]
+tests/test_signature.py::test_sign_and_verify_rsa PASSED                 [ 84%]
+tests/test_signature.py::test_tampered_document_is_detected PASSED       [ 86%]
+tests/test_signature.py::test_tampered_metadata_is_detected PASSED       [ 88%]
+tests/test_signature.py::test_wrong_public_key_is_detected PASSED        [ 90%]
+tests/test_signature.py::test_missing_document_is_detected PASSED        [ 93%]
+tests/test_signature.py::test_load_signature_rejects_bad_format PASSED   [ 95%]
+tests/test_signature.py::test_canonical_payload_is_deterministic PASSED  [ 97%]
+tests/test_signature.py::test_default_signature_path_appends_suffix PASSED [100%]
+
+============================= 44 passed in 4.52s ==============================
