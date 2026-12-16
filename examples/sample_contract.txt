@@ -1,0 +1,6 @@
+Signet Sample Service Agreement
+
+Project: Cryptography and Information Security Final Project
+Document ID: SIGNET-EXAMPLE-001
+Summary: This non-sensitive sample document demonstrates detached Ed25519
+signing and offline integrity verification using Signet v1.0.0.
