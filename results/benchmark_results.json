@@ -1,0 +1,48 @@
+{
+  "environment": {"timestamp_utc": "2026-12-03T03:01:54+00:00", "signet_version": "1.0.0", "os": "Windows-11-10.0.26300-SP0", "machine": "AMD64", "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD", "cpu_count": 16, "python_version": "3.12.4", "cryptography_version": "48.0.0", "rich_version": "13.9.4"},
+  "keygen": [
+    {"profile": "Ed25519", "algorithm": "Ed25519", "rsa_bits": 256, "reps": 50, "mean_ms": 0.0565, "median_ms": 0.0559, "stdev_ms": 0.0028, "min_ms": 0.0556, "max_ms": 0.0708},
+    {"profile": "RSA-2048", "algorithm": "RSA-PSS-SHA256", "rsa_bits": 2048, "reps": 10, "mean_ms": 61.2619, "median_ms": 42.8707, "stdev_ms": 39.3317, "min_ms": 23.3465, "max_ms": 152.9552},
+    {"profile": "RSA-3072", "algorithm": "RSA-PSS-SHA256", "rsa_bits": 3072, "reps": 5, "mean_ms": 159.505, "median_ms": 146.3794, "stdev_ms": 77.0106, "min_ms": 87.8082, "max_ms": 288.9374},
+    {"profile": "RSA-4096", "algorithm": "RSA-PSS-SHA256", "rsa_bits": 4096, "reps": 5, "mean_ms": 880.2944, "median_ms": 486.1888, "stdev_ms": 715.4456, "min_ms": 233.5104, "max_ms": 1902.4599}
+  ],
+  "primitives": [
+    {"profile": "Ed25519", "algorithm": "Ed25519", "sig_bytes": 64, "sign": {"reps": 200, "mean_ms": 0.061, "median_ms": 0.0572, "stdev_ms": 0.0174, "min_ms": 0.057, "max_ms": 0.2745}, "verify": {"reps": 200, "mean_ms": 0.1662, "median_ms": 0.1588, "stdev_ms": 0.024, "min_ms": 0.1582, "max_ms": 0.3688}},
+    {"profile": "RSA-2048", "algorithm": "RSA-PSS-SHA256", "sig_bytes": 256, "sign": {"reps": 50, "mean_ms": 0.9666, "median_ms": 0.92, "stdev_ms": 0.1285, "min_ms": 0.8776, "max_ms": 1.6196}, "verify": {"reps": 50, "mean_ms": 0.0482, "median_ms": 0.0458, "stdev_ms": 0.0078, "min_ms": 0.0451, "max_ms": 0.0904}},
+    {"profile": "RSA-3072", "algorithm": "RSA-PSS-SHA256", "sig_bytes": 384, "sign": {"reps": 50, "mean_ms": 3.2556, "median_ms": 3.1766, "stdev_ms": 0.5283, "min_ms": 2.6722, "max_ms": 5.6441}, "verify": {"reps": 50, "mean_ms": 0.0865, "median_ms": 0.0763, "stdev_ms": 0.0214, "min_ms": 0.0745, "max_ms": 0.1734}},
+    {"profile": "RSA-4096", "algorithm": "RSA-PSS-SHA256", "sig_bytes": 512, "sign": {"reps": 50, "mean_ms": 6.4371, "median_ms": 6.2707, "stdev_ms": 0.5115, "min_ms": 5.9769, "max_ms": 8.1735}, "verify": {"reps": 50, "mean_ms": 0.1213, "median_ms": 0.1163, "stdev_ms": 0.0127, "min_ms": 0.1151, "max_ms": 0.1773}}
+  ],
+  "pbes2": [
+    {"profile": "Ed25519", "pem_bytes": 302, "encrypt": {"reps": 40, "mean_ms": 0.7089, "median_ms": 0.6793, "stdev_ms": 0.1033, "min_ms": 0.6674, "max_ms": 1.3056}, "decrypt": {"reps": 40, "mean_ms": 0.9061, "median_ms": 0.7738, "stdev_ms": 0.2379, "min_ms": 0.7192, "max_ms": 1.6481}},
+    {"profile": "RSA-3072", "pem_bytes": 2666, "encrypt": {"reps": 40, "mean_ms": 0.875, "median_ms": 0.7724, "stdev_ms": 0.1833, "min_ms": 0.6938, "max_ms": 1.2296}, "decrypt": {"reps": 40, "mean_ms": 187.7463, "median_ms": 189.169, "stdev_ms": 6.7462, "min_ms": 173.6327, "max_ms": 204.7736}}
+  ],
+  "sha256": [
+    {"size_label": "1 KB", "size_bytes": 1024, "reps": 30, "mean_ms": 0.7791, "median_ms": 0.7147, "stdev_ms": 0.1472, "min_ms": 0.6405, "max_ms": 1.1556, "throughput_mb_s": 1.25},
+    {"size_label": "64 KB", "size_bytes": 65536, "reps": 30, "mean_ms": 0.8349, "median_ms": 0.7906, "stdev_ms": 0.102, "min_ms": 0.7152, "max_ms": 1.0653, "throughput_mb_s": 74.86},
+    {"size_label": "1 MB", "size_bytes": 1048576, "reps": 20, "mean_ms": 1.7456, "median_ms": 1.6905, "stdev_ms": 0.1529, "min_ms": 1.5578, "max_ms": 2.0885, "throughput_mb_s": 572.87},
+    {"size_label": "10 MB", "size_bytes": 10485760, "reps": 10, "mean_ms": 14.2104, "median_ms": 14.4126, "stdev_ms": 0.7005, "min_ms": 13.2605, "max_ms": 15.0792, "throughput_mb_s": 703.71},
+    {"size_label": "50 MB", "size_bytes": 52428800, "reps": 5, "mean_ms": 73.2674, "median_ms": 73.6034, "stdev_ms": 3.3134, "min_ms": 68.5257, "max_ms": 76.6018, "throughput_mb_s": 682.43}
+  ],
+  "file_operations": [
+    {"profile": "Ed25519", "size_label": "1 KB", "size_bytes": 1024, "sign_mean_ms": 1.5008, "sign_median_ms": 1.462, "sign_stdev_ms": 0.2045, "sign_mb_s": 0.65, "verify_mean_ms": 1.2448, "verify_median_ms": 1.1505, "verify_stdev_ms": 0.2102, "verify_mb_s": 0.78, "reps": 30},
+    {"profile": "RSA-2048", "size_label": "1 KB", "size_bytes": 1024, "sign_mean_ms": 2.8845, "sign_median_ms": 2.7779, "sign_stdev_ms": 0.3095, "sign_mb_s": 0.34, "verify_mean_ms": 1.1962, "verify_median_ms": 1.149, "verify_stdev_ms": 0.1455, "verify_mb_s": 0.82, "reps": 30},
+    {"profile": "RSA-3072", "size_label": "1 KB", "size_bytes": 1024, "sign_mean_ms": 4.5226, "sign_median_ms": 4.4054, "sign_stdev_ms": 0.4139, "sign_mb_s": 0.22, "verify_mean_ms": 1.1916, "verify_median_ms": 1.118, "verify_stdev_ms": 0.1392, "verify_mb_s": 0.82, "reps": 30},
+    {"profile": "RSA-4096", "size_label": "1 KB", "size_bytes": 1024, "sign_mean_ms": 9.1018, "sign_median_ms": 8.9534, "sign_stdev_ms": 1.1078, "sign_mb_s": 0.11, "verify_mean_ms": 1.2676, "verify_median_ms": 1.2043, "verify_stdev_ms": 0.1514, "verify_mb_s": 0.77, "reps": 30},
+    {"profile": "Ed25519", "size_label": "64 KB", "size_bytes": 65536, "sign_mean_ms": 1.869, "sign_median_ms": 1.8278, "sign_stdev_ms": 0.3346, "sign_mb_s": 33.44, "verify_mean_ms": 1.6305, "verify_median_ms": 1.6131, "verify_stdev_ms": 0.1879, "verify_mb_s": 38.33, "reps": 30},
+    {"profile": "RSA-2048", "size_label": "64 KB", "size_bytes": 65536, "sign_mean_ms": 2.8376, "sign_median_ms": 2.8305, "sign_stdev_ms": 0.3617, "sign_mb_s": 22.03, "verify_mean_ms": 1.4697, "verify_median_ms": 1.4913, "verify_stdev_ms": 0.1628, "verify_mb_s": 42.53, "reps": 30},
+    {"profile": "RSA-3072", "size_label": "64 KB", "size_bytes": 65536, "sign_mean_ms": 4.872, "sign_median_ms": 4.6986, "sign_stdev_ms": 0.524, "sign_mb_s": 12.83, "verify_mean_ms": 1.3169, "verify_median_ms": 1.2631, "verify_stdev_ms": 0.1495, "verify_mb_s": 47.46, "reps": 30},
+    {"profile": "RSA-4096", "size_label": "64 KB", "size_bytes": 65536, "sign_mean_ms": 9.2212, "sign_median_ms": 8.8603, "sign_stdev_ms": 1.0238, "sign_mb_s": 6.78, "verify_mean_ms": 1.6639, "verify_median_ms": 1.6438, "verify_stdev_ms": 0.3535, "verify_mb_s": 37.56, "reps": 30},
+    {"profile": "Ed25519", "size_label": "1 MB", "size_bytes": 1048576, "sign_mean_ms": 2.8014, "sign_median_ms": 2.7697, "sign_stdev_ms": 0.2419, "sign_mb_s": 356.96, "verify_mean_ms": 2.4738, "verify_median_ms": 2.4732, "verify_stdev_ms": 0.1959, "verify_mb_s": 404.24, "reps": 20},
+    {"profile": "RSA-2048", "size_label": "1 MB", "size_bytes": 1048576, "sign_mean_ms": 4.0312, "sign_median_ms": 3.9598, "sign_stdev_ms": 0.3922, "sign_mb_s": 248.07, "verify_mean_ms": 2.1962, "verify_median_ms": 2.1337, "verify_stdev_ms": 0.2346, "verify_mb_s": 455.33, "reps": 20},
+    {"profile": "RSA-3072", "size_label": "1 MB", "size_bytes": 1048576, "sign_mean_ms": 6.9462, "sign_median_ms": 5.1342, "sign_stdev_ms": 7.3356, "sign_mb_s": 143.96, "verify_mean_ms": 2.1768, "verify_median_ms": 2.1464, "verify_stdev_ms": 0.1335, "verify_mb_s": 459.39, "reps": 20},
+    {"profile": "RSA-4096", "size_label": "1 MB", "size_bytes": 1048576, "sign_mean_ms": 10.2798, "sign_median_ms": 10.2643, "sign_stdev_ms": 1.2118, "sign_mb_s": 97.28, "verify_mean_ms": 2.3059, "verify_median_ms": 2.2703, "verify_stdev_ms": 0.1566, "verify_mb_s": 433.67, "reps": 20},
+    {"profile": "Ed25519", "size_label": "10 MB", "size_bytes": 10485760, "sign_mean_ms": 16.3447, "sign_median_ms": 16.3359, "sign_stdev_ms": 0.7647, "sign_mb_s": 611.82, "verify_mean_ms": 15.5407, "verify_median_ms": 15.4319, "verify_stdev_ms": 0.638, "verify_mb_s": 643.47, "reps": 10},
+    {"profile": "RSA-2048", "size_label": "10 MB", "size_bytes": 10485760, "sign_mean_ms": 17.3496, "sign_median_ms": 17.1992, "sign_stdev_ms": 0.8388, "sign_mb_s": 576.38, "verify_mean_ms": 16.5073, "verify_median_ms": 16.6233, "verify_stdev_ms": 0.5389, "verify_mb_s": 605.79, "reps": 10},
+    {"profile": "RSA-3072", "size_label": "10 MB", "size_bytes": 10485760, "sign_mean_ms": 22.7086, "sign_median_ms": 21.3414, "sign_stdev_ms": 4.7994, "sign_mb_s": 440.36, "verify_mean_ms": 15.0932, "verify_median_ms": 14.8936, "verify_stdev_ms": 0.8192, "verify_mb_s": 662.55, "reps": 10},
+    {"profile": "RSA-4096", "size_label": "10 MB", "size_bytes": 10485760, "sign_mean_ms": 22.7786, "sign_median_ms": 22.434, "sign_stdev_ms": 1.2847, "sign_mb_s": 439.01, "verify_mean_ms": 16.1278, "verify_median_ms": 15.9099, "verify_stdev_ms": 0.5409, "verify_mb_s": 620.05, "reps": 10},
+    {"profile": "Ed25519", "size_label": "50 MB", "size_bytes": 52428800, "sign_mean_ms": 74.6348, "sign_median_ms": 72.3405, "sign_stdev_ms": 3.2896, "sign_mb_s": 669.93, "verify_mean_ms": 75.1674, "verify_median_ms": 75.1914, "verify_stdev_ms": 2.5025, "verify_mb_s": 665.18, "reps": 5},
+    {"profile": "RSA-2048", "size_label": "50 MB", "size_bytes": 52428800, "sign_mean_ms": 72.4217, "sign_median_ms": 72.2337, "sign_stdev_ms": 1.4748, "sign_mb_s": 690.4, "verify_mean_ms": 73.5315, "verify_median_ms": 73.9461, "verify_stdev_ms": 3.2042, "verify_mb_s": 679.98, "reps": 5},
+    {"profile": "RSA-3072", "size_label": "50 MB", "size_bytes": 52428800, "sign_mean_ms": 80.3635, "sign_median_ms": 79.8767, "sign_stdev_ms": 1.8043, "sign_mb_s": 622.17, "verify_mean_ms": 79.5552, "verify_median_ms": 76.8771, "verify_stdev_ms": 6.3531, "verify_mb_s": 628.49, "reps": 5},
+    {"profile": "RSA-4096", "size_label": "50 MB", "size_bytes": 52428800, "sign_mean_ms": 79.9956, "sign_median_ms": 79.9275, "sign_stdev_ms": 0.9427, "sign_mb_s": 625.03, "verify_mean_ms": 75.1673, "verify_median_ms": 74.5311, "verify_stdev_ms": 1.1969, "verify_mb_s": 665.18, "reps": 5}
+  ]
+}

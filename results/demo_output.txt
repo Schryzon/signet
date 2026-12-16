@@ -1,0 +1,56 @@
+﻿─────────────────────────── Signet end-to-end demo ────────────────────────────
+
+1. Generate an Ed25519 signing key
+   key id      2ac32585785f7f80
+   fingerprint 2ac32585785f7f8052b1ae331000c1903238e41af9a5bba6f9ddcfefa495e6bf
+
+2. Create a document and sign it
+   document    contract.txt
+   signature   contract.txt.sig
+   sha256      d7b1e2d0ab9836f0140039c866d3c256a45de1ae6a25a9f739a1784f8702ef4d
+
+3. Verify the untouched document
+┌────────────────────────────── Signature valid ──────────────────────────────┐
+│ File is intact and the signature is valid                                   │
+│                                                                             │
+│ signer      Demo Signer                                                     │
+│ key id      2ac32585785f7f80                                                │
+│ algorithm   Ed25519                                                         │
+│ file        contract.txt                                                    │
+│ sha256                                                                      │
+│ d7b1e2d0ab9836f0140039c866d3c256a45de1ae6a25a9f739a1784f8702ef4d            │
+│ created     2026-12-03T03:02:24+00:00                                       │
+│ trust       trusted                                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+   trust note  added during demo
+
+4. Tamper with one character and verify again
+┌──────────────────────── File changed after signing ─────────────────────────┐
+│ File contents changed after signing                                         │
+│ Do not rely on this copy. The file changed after it was signed.             │
+│                                                                             │
+│ signer      Demo Signer                                                     │
+│ key id      2ac32585785f7f80                                                │
+│ algorithm   Ed25519                                                         │
+│ file        contract.txt                                                    │
+│ sha256                                                                      │
+│ d7b1e2d0ab9836f0140039c866d3c256a45de1ae6a25a9f739a1784f8702ef4d            │
+│ created     2026-12-03T03:02:24+00:00                                       │
+│ trust       trusted                                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+5. Restore the document and verify once more
+┌────────────────────────────── Signature valid ──────────────────────────────┐
+│ File is intact and the signature is valid                                   │
+│                                                                             │
+│ signer      Demo Signer                                                     │
+│ key id      2ac32585785f7f80                                                │
+│ algorithm   Ed25519                                                         │
+│ file        contract.txt                                                    │
+│ sha256                                                                      │
+│ d7b1e2d0ab9836f0140039c866d3c256a45de1ae6a25a9f739a1784f8702ef4d            │
+│ created     2026-12-03T03:02:24+00:00                                       │
+│ trust       trusted                                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Demo complete.
