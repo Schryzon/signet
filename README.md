@@ -11,7 +11,7 @@ account, and no network dependency.
 
 - Repository: https://github.com/Schryzon/signet
 - Release tag: `v1.0.0`
-- Conference paper: submitted separately via SPADA (`FinalProject_F1D02410053.pdf`)
+- Conference paper: submitted separately via Berajah (`FinalProject_F1D02410053.pdf`)
 
 ---
 
